@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Financiero Avanzado 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .tab-active {
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Navbar Superior -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 p-2 rounded-xl text-white">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <h1 class="font-bold text-xl text-slate-800 tracking-tight">Finanzas <span class="text-blue-600">Core 2025</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="generateAIInsight()" class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-full text-xs font-bold hover:bg-indigo-100 transition flex items-center gap-2">
+                <i class="fas fa-wand-magic-sparkles"></i> Análisis IA
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header con KPIs Dinámicos -->
+    <header class="max-w-7xl mx-auto mt-8 px-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="glass-card p-4 rounded-2xl shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">Total Ingresos</p>
+                <p class="text-2xl font-bold text-slate-800">317,359</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">Total Cierres</p>
+                <p class="text-2xl font-bold text-slate-800">16,884</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">Gestión Organismos</p>
+                <p class="text-2xl font-bold text-slate-800">15,325</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl shadow-sm bg-blue-600 text-white">
+                <p class="text-[10px] font-bold text-blue-100 uppercase">Estado Sistema</p>
+                <p class="text-lg font-bold">Operativo 2025</p>
+            </div>
+        </div>
+
+        <!-- Sistema de Pestañas -->
+        <div class="flex bg-white rounded-2xl p-1 shadow-sm border border-slate-200 mb-8 overflow-x-auto">
+            <button onclick="switchTab('ingresos')" id="tab-ingresos" class="tab-active flex-1 py-3 px-4 rounded-xl text-sm font-semibold transition-all">
+                <i class="fas fa-file-import mr-2"></i> Ingreso de Reclamos
+            </button>
+            <button onclick="switchTab('cierres')" id="tab-cierres" class="flex-1 py-3 px-4 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 transition-all">
+                <i class="fas fa-check-double mr-2"></i> Cierre de Reclamos
+            </button>
+            <button onclick="switchTab('organismos')" id="tab-organismos" class="flex-1 py-3 px-4 rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50 transition-all">
+                <i class="fas fa-building-columns mr-2"></i> Organismos
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Contenido Dinámico (Gráficos) -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Vista Ingresos -->
+            <div id="view-ingresos" class="space-y-6 animate-in fade-in">
+                <div class="glass-card p-6 rounded-3xl">
+                    <h3 class="font-bold text-slate-800 mb-4">Tendencia Mensual de Ingresos</h3>
+                    <div class="h-[400px]">
+                        <canvas id="chartIngresos"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista Cierres -->
+            <div id="view-cierres" class="hidden space-y-6 animate-in fade-in">
+                <div class="glass-card p-6 rounded-3xl border-emerald-100 border">
+                    <h3 class="font-bold text-slate-800 mb-4">Desempeño de Cierre Mensual</h3>
+                    <div class="h-[400px]">
+                        <canvas id="chartCierres"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista Organismos -->
+            <div id="view-organismos" class="hidden space-y-6 animate-in fade-in">
+                <div class="glass-card p-6 rounded-3xl border-amber-100 border">
+                    <h3 class="font-bold text-slate-800 mb-4">Distribución por Organismos (SEC/SERNAC)</h3>
+                    <div class="h-[400px]">
+                        <canvas id="chartOrganismos"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra Lateral IA -->
+        <div class="space-y-6">
+            <div class="glass-card p-6 rounded-3xl shadow-lg border-2 border-blue-100">
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="bg-blue-600 w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">Analista Gemini IA</h4>
+                        <p class="text-[10px] text-blue-600 font-bold uppercase">Análisis Contextual</p>
+                    </div>
+                </div>
+                <div id="ai-response" class="text-sm text-slate-600 leading-relaxed space-y-4">
+                    <p>Haga clic en el botón superior para analizar la pestaña actual.</p>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-3xl bg-slate-900 text-white">
+                <h4 class="font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-database text-blue-400"></i> Fuente de Datos
+                </h4>
+                <div class="space-y-3 text-xs opacity-80">
+                    <p>• Dataset: Libro1.xlsx 2025</p>
+                    <p>• Registros Procesados: 317,359</p>
+                    <p>• Última Sincronización: Hoy</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- DATOS DEL ARCHIVO ---
+        const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic'];
+        
+        // Tabla 1: Ingreso de Reclamos
+        const ingresosData = [15683, 15760, 20922, 16252, 15703, 19676, 24256, 62766, 50873, 38172, 20295, 17001];
+        
+        // Tabla 2: Cierre de Reclamos (Atención Comercial)
+        const cierresData = [472, 439, 571, 574, 481, 541, 1038, 1335, 4573, 3242, 1741, 1877];
+        
+        // Tabla 3: Organismos (Total general organismos)
+        const organismosTotal = [3231, 2975, 2932, 2980, 3198, 3279, 3475, 4970, 8493, 15325, 6427, 4474];
+        const secData = [1611, 1457, 1162, 1343, 1492, 1474, 1427, 1232, 665, 929, 2550, 2162];
+
+        let currentTab = 'ingresos';
+        let charts = {};
+        const apiKey = ""; // Entorno gestiona la clave
+
+        // --- GESTIÓN DE PESTAÑAS ---
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // UI Update
+            ['ingresos', 'cierres', 'organismos'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.add('hidden');
+                document.getElementById(`tab-${id}`).classList.remove('tab-active', 'text-blue-600');
+                document.getElementById(`tab-${id}`).classList.add('text-slate-500');
+            });
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('tab-active');
+            
+            // Re-render chart if needed
+            renderCharts();
+        }
+
+        // --- LÓGICA DE GRÁFICOS ---
+        function renderCharts() {
+            const ctxIngresos = document.getElementById('chartIngresos').getContext('2d');
+            const ctxCierres = document.getElementById('chartCierres').getContext('2d');
+            const ctxOrganismos = document.getElementById('chartOrganismos').getContext('2d');
+
+            // Limpiar si existen
+            Object.values(charts).forEach(chart => chart.destroy());
+
+            // Chart Ingresos
+            charts.ingresos = new Chart(ctxIngresos, {
+                type: 'line',
+                data: {
+                    labels: meses,
+                    datasets: [{
+                        label: 'Ingreso Total de Reclamos',
+                        data: ingresosData,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Chart Cierres
+            charts.cierres = new Chart(ctxCierres, {
+                type: 'bar',
+                data: {
+                    labels: meses,
+                    datasets: [{
+                        label: 'Cierres Finalizados',
+                        data: cierresData,
+                        backgroundColor: '#10b981',
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Chart Organismos
+            charts.organismos = new Chart(ctxOrganismos, {
+                type: 'bar',
+                data: {
+                    labels: meses,
+                    datasets: [
+                        { label: 'Total Organismos', data: organismosTotal, backgroundColor: '#f59e0b' },
+                        { label: 'Específico SEC', data: secData, backgroundColor: '#3b82f6' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // --- INTEGRACIÓN GEMINI AI ---
+        async function callGemini(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "Eres un experto financiero chileno. Analiza datos de reclamos y organismos para el año 2025. Sé conciso y utiliza lenguaje corporativo." }] }
+            };
+
+            const response = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+            const result = await response.json();
+            return result.candidates?.[0]?.content?.parts?.[0]?.text;
+        }
+
+        async function generateAIInsight() {
+            const responseDiv = document.getElementById('ai-response');
+            responseDiv.innerHTML = '<div class="flex items-center gap-2 text-blue-600"><div class="loader"></div> Procesando datos de ' + currentTab + '...</div>';
+
+            let dataString = "";
+            if(currentTab === 'ingresos') dataString = `Ingresos mensuales: ${ingresosData.join(',')}`;
+            else if(currentTab === 'cierres') dataString = `Cierres mensuales: ${cierresData.join(',')}`;
+            else dataString = `Organismos totales: ${organismosTotal.join(',')}, SEC: ${secData.join(',')}`;
+
+            const prompt = `Analiza la pestaña de "${currentTab}" con estos datos: ${dataString}. Explica brevemente la tendencia, identifica el mes crítico y da una recomendación operativa.`;
+
+            try {
+                const aiText = await callGemini(prompt);
+                responseDiv.innerHTML = `<div class="animate-in slide-in-from-bottom-2 duration-500">${aiText.replace(/\n/g, '<br>')}</div>`;
+            } catch (err) {
+                responseDiv.innerHTML = "Error al conectar con la IA. Verifique conexión.";
+            }
+        }
+
+        window.onload = renderCharts;
+    </script>
+</body>
+</html>
